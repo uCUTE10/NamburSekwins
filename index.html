@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Numbered Sequence — 7×7</title>
+    <title>Nambur Sikwens</title>
     <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -188,6 +188,20 @@
             box-shadow: none;
             color: white;
             opacity: 1;
+        }
+
+        /* Sequence tiles colored during guess phase (no number shown yet) */
+        .numbered-sequence-square.seq-tile {
+            background: linear-gradient(135deg, rgba(45, 212, 168, 0.45), rgba(26, 140, 111, 0.55));
+            border-color: var(--primary-color);
+            box-shadow: 0 0 12px rgba(45, 212, 168, 0.35);
+            color: white;
+        }
+
+        .numbered-sequence-square.seq-tile:hover {
+            background: linear-gradient(135deg, rgba(45, 212, 168, 0.6), rgba(26, 140, 111, 0.7));
+            border-color: white;
+            transform: scale(1.03);
         }
 
         /* Exact 500ms interval blink during show phase */
@@ -387,7 +401,7 @@
 <body>
     <div id="numbered-sequence-container" class="game-container">
         <div class="hack-title">
-            <h2>NUMBERED SEQUENCE <span class="blink">[Hmmm MAAROMAAA]</span></h2>
+            <h2>NUMBERED SEQUENCE <span class="blink">[Hmmm MAAROMAaA]</span></h2>
         </div>
 
         <div class="numbered-sequence-display">
@@ -417,7 +431,7 @@
             <div class="timer-bar">
                 <div class="numbered-sequence-timer-progress"></div>
             </div>
-            <div class="timer-text">Time: <span id="numbered-sequence-timer">7.0</span>s</div>
+            <div class="timer-text">Time: <span id="numbered-sequence-timer">4.0</span>s</div>
         </div>
     </div>
 
@@ -427,7 +441,7 @@
             gridSize: 7,
             sequenceLength: 8,
             rounds: 3,
-            showTime: 7000,   // 4 seconds
+            showTime: 4000,   // 4 seconds
             guessTime: 7000,  // 8 seconds
             maxWrongPresses: 1
         };
@@ -599,7 +613,6 @@
             document.querySelectorAll('.numbered-sequence-square').forEach(sq => {
                 sq.className = 'numbered-sequence-square';
                 sq.textContent = '';
-                sq.classList.remove('seq-hidden');
             });
 
             generateSequence();
@@ -647,13 +660,19 @@
             // Clear numbers and restore all tiles for guessing
             document.querySelectorAll('.numbered-sequence-square').forEach(sq => {
                 sq.textContent = '';
-                sq.classList.remove('lit', 'blinking', 'hiding', 'seq-hidden');
+                sq.classList.remove('lit', 'blinking', 'hiding', 'seq-hidden', 'seq-tile', 'selected', 'correct', 'wrong');
                 sq.style.animationDelay = '';
                 sq.style.animationDuration = '';
                 sq.style.opacity = '';
                 sq.style.filter = '';
                 sq.style.boxShadow = '';
                 sq.style.color = '';
+            });
+
+            // Color the tiles that had numbers in the sequence
+            state.numberedSquares.forEach(item => {
+                const sq = document.querySelector(`.numbered-sequence-square[data-index="${item.index}"]`);
+                if (sq) sq.classList.add('seq-tile');
             });
 
             setMessage(`Click squares in order 1–${state.config.sequenceLength}`);
